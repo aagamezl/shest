@@ -1,4 +1,5 @@
 SHELL_FILES := $(wildcard $(shell git ls-files --cached --others --exclude-standard '*.sh')) shest
+SHFMT_FLAGS := -i 2 -ci
 
 .PHONY: check test lint syntax fmt fmt-check hooks
 
@@ -14,11 +15,15 @@ lint: ## shellcheck
 	@shellcheck $(SHELL_FILES)
 
 fmt: ## Format with shfmt
-	@shfmt -w $(SHELL_FILES)
+	@shfmt $(SHFMT_FLAGS) -w $(SHELL_FILES)
 
 fmt-check: ## Verify formatting with shfmt
-	@shfmt -d $(SHELL_FILES)
+	@shfmt $(SHFMT_FLAGS) -d $(SHELL_FILES)
 
-hooks: ## Enable the repo's git hooks
+hooks: ## Create .githooks/pre-commit if missing and enable the repo's git hooks
+	@mkdir -p .githooks
+	@[ -f .githooks/pre-commit ] || { \
+	  printf '#!/bin/sh\n# Runs the static checks (syntax, shellcheck, shfmt) before every commit.\nexec make check\n' > .githooks/pre-commit; \
+	  chmod +x .githooks/pre-commit; }
 	@git config core.hooksPath .githooks
 	@echo "git hooks enabled (.githooks)"

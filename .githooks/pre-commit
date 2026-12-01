@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs the static checks (syntax, shellcheck, shfmt) before every commit.
+exec make check
