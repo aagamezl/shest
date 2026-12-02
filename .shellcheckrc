@@ -1,5 +1,6 @@
 shell=bash
 external-sources=true
 source-path=SCRIPTDIR
+severity=style
 # Library variables (e.g. colors) are consumed by sourcing scripts
 disable=SC2034

@@ -310,6 +310,13 @@ uninstall_shest() {
 
 trap cleanup EXIT
 
+# `sh -c "$(curl ...)" --uninstall` runs the script with no arguments: sh -c
+# takes the first word after the command string as $0, not $1. Treat $0 as an
+# option when it is one of ours, so the flag still works without the `--`.
+case "$0" in
+  -y | --yes | --uninstall | -h | --help) set -- "$0" "$@" ;;
+esac
+
 while [ $# -gt 0 ]; do
   case "$1" in
     -y | --yes) ASSUME_YES=1 ;;
